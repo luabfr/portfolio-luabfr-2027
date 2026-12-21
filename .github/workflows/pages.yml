@@ -1,0 +1,55 @@
+# Publica el sitio en GitHub Pages en cada push a main (o a mano desde la pestaña Actions).
+# Requiere: Settings → Pages → Source: "GitHub Actions".
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Si llegan dos publicaciones seguidas, solo importa la última.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # next build ya revisa los tipos: si hay un error de TypeScript, no se publica.
+      - name: Compilar la exportación estática
+        env:
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          # Opcionales. Se definen en Settings → Secrets and variables → Actions → Variables.
+          # Atención: quedan visibles en el HTML publicado.
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          NEXT_PUBLIC_CONTACT_WHATSAPP: ${{ vars.CONTACT_WHATSAPP }}
+        run: node scripts/build-pages.mjs "/${{ github.event.repository.name }}"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

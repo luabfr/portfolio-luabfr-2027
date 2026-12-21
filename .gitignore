@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# Variables de entorno locales (pueden contener datos personales)
+.env
+.env.local
+.env.*.local
+
+# Configuración local de npm (ruta de caché propia de cada máquina)
+.npmrc
