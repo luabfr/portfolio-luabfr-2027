@@ -63,6 +63,7 @@ node scripts/build-pages.mjs "/<repositorio>"   # genera ./out
 - Con `output: 'export'` no hay redirecciones de servidor: la raíz elige el idioma en el navegador (`out/index.html`).
 - `trailingSlash: true` es necesario en Pages: sin él, `/es` redirige a `/es/` y da 404.
 - `scripts/build-pages.mjs` corrige un defecto de Next 16.5.3 en Windows (los payloads de prefetch salen en carpetas); en Linux no hace nada.
+- El 404 es propio (`src/app/global-not-found.tsx`, ES y EN juntos). Usa un flag experimental de Next (ADR-009): `build-pages.mjs` falla si `out/404.html` no es esa página.
 - Correo y WhatsApp de contacto son opcionales: se definen como variables del repositorio (`CONTACT_EMAIL`, `CONTACT_WHATSAPP`) y **quedan visibles en el HTML publicado**.
 
 ## Reglas de contenido

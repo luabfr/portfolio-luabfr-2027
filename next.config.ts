@@ -20,8 +20,18 @@ function readBasePath(raw: string | undefined): string {
 
 const basePath = readBasePath(process.env.SITE_BASE_PATH);
 
+// Común a ambos modos.
+//  - globalNotFound (experimental): el layout raíz vive dentro de [locale], así que sin esto una URL
+//    sin idioma válido cae en el 404 por defecto de Next. Ver ADR-009.
+//  - NEXT_PUBLIC_BASE_PATH: el basePath ya validado, para los enlaces <a> de la página 404 (Next no se lo aplica).
+const common: NextConfig = {
+  experimental: { globalNotFound: true },
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+};
+
 const nextConfig: NextConfig = isExport
   ? {
+      ...common,
       output: 'export',
       // Genera es/index.html en lugar de es.html: GitHub Pages redirige "/es" a "/es/" y daría 404 si existiera la carpeta sin index.
       trailingSlash: true,
@@ -29,6 +39,7 @@ const nextConfig: NextConfig = isExport
       images: { unoptimized: true },
     }
   : {
+      ...common,
       // La raíz "/" decide el idioma según el header Accept-Language.
       // Inglés si el navegador lo prefiere primero; español en cualquier otro caso.
       async redirects() {

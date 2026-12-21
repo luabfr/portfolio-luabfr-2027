@@ -4,7 +4,7 @@
 // Resultado en ./out: páginas por idioma, 404.html, .nojekyll y un index.html raíz que elige el idioma.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { existsSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,6 +40,14 @@ if (build.status !== 0) {
 }
 if (!existsSync(join(OUT, 'es', 'index.html')) || !existsSync(join(OUT, 'en', 'index.html'))) {
   console.error('[build-pages] falta out/es/index.html o out/en/index.html: la exportación no generó las páginas esperadas.');
+  process.exit(1);
+}
+
+// El 404 propio depende de un flag experimental de Next (ADR-009). Si una actualización lo cambia o lo ignora,
+// Next vuelve en silencio a su 404 por defecto (sin marca y en inglés): mejor que el build falle y se note.
+const notFoundPath = join(OUT, '404.html');
+if (!existsSync(notFoundPath) || !readFileSync(notFoundPath, 'utf8').includes('class="nf-code"')) {
+  console.error('[build-pages] out/404.html no es la página propia (falta class="nf-code"). Revisá experimental.globalNotFound en next.config.ts y el ADR-009.');
   process.exit(1);
 }
 

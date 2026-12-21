@@ -1,0 +1,50 @@
+/* Estilos propios de la página 404. global-not-found no pasa por el layout, así que no hereda globals.css:
+   se repiten solo los tokens que usa, para no cargar los estilos de todo el sitio. */
+
+:root {
+  --bg: #0e0d0c;
+  --line: #2a2622;
+  --ink: #f2ede4;
+  --dim: #9a9285;
+  --amber: #ffb020;
+  --mint: #5df2c0;
+  --display: 'Anybody Variable', 'Arial Narrow', Arial, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; min-height: 100svh; background: var(--bg); color: var(--ink); font: 400 1rem/1.55 var(--mono); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+a { color: inherit; }
+
+.nf { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: var(--gutter); gap: clamp(1.5rem, 4vw, 3rem); }
+.nf-brand { justify-self: start; font-family: var(--display); font-weight: 800; font-stretch: 112%; font-size: 1.05rem; letter-spacing: 0.02em; text-decoration: none; text-transform: uppercase; }
+.nf-brand:hover { color: var(--amber); }
+
+.nf-main { display: grid; align-content: center; gap: clamp(2rem, 5vw, 4rem); }
+
+/* "404" con el 0 como un indicador que respira en ancho, igual que las letras de la portada. */
+.nf-code { margin: 0; display: flex; align-items: baseline; font-family: var(--display); font-weight: 800; line-height: 0.82; font-size: clamp(5.5rem, 26vw, 19rem); letter-spacing: -0.02em; font-stretch: 100%; }
+.nf-zero { display: inline-block; width: 1.18em; text-align: center; color: transparent; -webkit-text-stroke: 0.045em var(--amber); font-stretch: 100%; animation: nf-breathe 3.6s ease-in-out infinite alternate; }
+@keyframes nf-breathe { from { font-stretch: 62%; } to { font-stretch: 132%; } }
+
+.nf-langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: clamp(1.5rem, 4vw, 3rem); border-top: 1px solid var(--line); padding-top: clamp(1.25rem, 3vw, 2rem); }
+.nf-lang { display: grid; align-content: start; gap: 0.75rem; max-width: 34rem; }
+.nf-kicker { margin: 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); }
+.nf-title { margin: 0; font-family: var(--display); font-weight: 700; font-stretch: 112%; font-size: clamp(1.6rem, 3.6vw, 2.4rem); line-height: 1.08; }
+.nf-body { margin: 0; color: var(--dim); }
+.nf-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.5rem; }
+.nf-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 1px solid var(--line); border-radius: 2.5rem; text-decoration: none; font-size: 0.85rem; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+.nf-link:hover { border-color: var(--amber); }
+.nf-link--main { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; }
+.nf-link--main:hover { background: var(--ink); border-color: var(--ink); }
+
+.nf-foot { font-size: 0.72rem; color: var(--dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-zero { animation: none; font-stretch: 100%; }
+  .nf-link { transition: none; }
+}
