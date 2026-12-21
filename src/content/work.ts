@@ -3,8 +3,27 @@ import type { Localized } from '@/lib/i18n';
 // Casos de Trabajo (perfil principal: Frontend y UX/UI).
 // Regla (ADR-006): se nombran los empleadores y los proyectos propios; los clientes y sus productos, no.
 // `visible: false` oculta un caso sin borrarlo (no se renderiza). Un caso a la espera de permiso no debe subirse a este repositorio.
+//
+// Imágenes (`visual`): archivos de /public/work, en proporción 16:10 (960×600 sirve). Hoy son PLACEHOLDERS de placehold.co.
+// Para cambiar una: copiar el archivo nuevo encima con el mismo nombre, o apuntar `src` a otro nombre/extensión (jpg, webp…).
+// En casos de clientes o empleadores solo van ilustraciones propias o capturas con permiso expreso (ADR-006).
 
 export type Lens = 'frontend' | 'ux';
+
+/** Imagen de un caso. `src` es relativo a /public (por ejemplo '/work/caso.png'). */
+export interface TrackVisual {
+  src: string;
+  /** Describe lo que muestra la imagen real. Escribirlo al reemplazar el placeholder. */
+  alt: Localized;
+}
+
+/** Cifra destacada que se ve sin abrir el caso. Debe salir de los detalles del caso: no se inventan números. */
+export interface TrackMetric {
+  value: Localized;
+  label: Localized;
+}
+
+const PLACEHOLDER_ALT: Localized = { es: 'Imagen ilustrativa del caso', en: 'Illustrative image of the case' };
 
 export interface TrackLink {
   href: string;
@@ -19,6 +38,8 @@ export interface TrackItem {
   details: Localized;
   tags: string[];
   link?: TrackLink;
+  visual?: TrackVisual;
+  metric?: TrackMetric;
   /** Con "sketch" el panel muestra el boceto de partículas (solo en Laboratorio). */
   sketch?: boolean;
 }
@@ -42,6 +63,8 @@ export const workItems: WorkItem[] = [
       en: 'About 1.5 million people use it. It cut the time to build new components by 23%. I contributed 4 pull requests and 4 releases of the design-system package.',
     },
     tags: ['React', 'Storybook', 'Design tokens'],
+    visual: { src: '/work/design-system-banking.png', alt: PLACEHOLDER_ALT },
+    metric: { value: { es: '~1,5 M', en: '~1.5M' }, label: { es: 'personas la usan', en: 'people use it' } },
     lenses: ['frontend', 'ux'],
     visible: true,
   },
@@ -58,6 +81,8 @@ export const workItems: WorkItem[] = [
       en: 'Tokens with the W3C standard (DTCG), Tokens Studio and Style Dictionary. The design-to-development handoff got 10 to 30% shorter.',
     },
     tags: ['Figma', 'Tokens Studio', 'Style Dictionary'],
+    visual: { src: '/work/handoff.png', alt: PLACEHOLDER_ALT },
+    metric: { value: { es: '10–30 %', en: '10–30%' }, label: { es: 'handoff más corto', en: 'shorter handoff' } },
     lenses: ['ux', 'frontend'],
     visible: true,
   },
@@ -74,6 +99,7 @@ export const workItems: WorkItem[] = [
       en: 'Design context travels from Figma to the editor and back, with specifications as the source of truth. I work with Claude Code, Cursor and MCP.',
     },
     tags: ['MCP', 'Claude Code', 'Cursor'],
+    visual: { src: '/work/figma-vscode.png', alt: PLACEHOLDER_ALT },
     link: { href: 'https://github.com/luabfr/landing-html-to-figma-from-vs-code', label: { es: 'Ejemplo en GitHub', en: 'Example on GitHub' } },
     lenses: ['frontend', 'ux'],
     visible: true,
@@ -91,6 +117,7 @@ export const workItems: WorkItem[] = [
       en: 'Platform for credit and debit card management. I led the UX/UI evolution: I defined a scalable design system that unified inherited criteria and turned functional analysts’ use cases into user flows and high-fidelity wireframes, with validations and iterations to reduce friction in complex processes.',
     },
     tags: ['Figma', 'User flows', 'Design system', 'Wireframes'],
+    visual: { src: '/work/b2b-cards.png', alt: PLACEHOLDER_ALT },
     lenses: ['ux'],
     visible: true,
   },
@@ -107,6 +134,8 @@ export const workItems: WorkItem[] = [
       en: 'UX/UI design and React Native development are mine. The v2 continues the project in TypeScript.',
     },
     tags: ['React Native', 'TypeScript', 'Figma'],
+    visual: { src: '/work/anotador-de-truco.png', alt: PLACEHOLDER_ALT },
+    metric: { value: { es: 'Google Play', en: 'Google Play' }, label: { es: 'app publicada', en: 'published app' } },
     link: {
       href: 'https://play.google.com/store/apps/details?id=com.luabfr.anotadordetruco',
       label: { es: 'Ver en Google Play', en: 'See on Google Play' },
@@ -127,6 +156,7 @@ export const workItems: WorkItem[] = [
       en: 'Freelance work designing email marketing templates, delivered as Figma exports.',
     },
     tags: ['Figma', 'Klaviyo', 'Email'],
+    visual: { src: '/work/email-klaviyo.png', alt: PLACEHOLDER_ALT },
     lenses: ['ux'],
     visible: true,
   },

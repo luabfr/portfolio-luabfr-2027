@@ -165,6 +165,9 @@ html[data-motion='full'] .steps-static { display: none; }
 /* El tamaño se calcula según la cantidad de letras (--chars) para que cada título ocupe el ancho sin cortarse. */
 .scene-title { --cw: 0.85; margin: 0; font-family: var(--display); font-weight: 800; font-stretch: 125%; font-size: min(calc(86vw / (var(--chars, 8) * var(--cw))), 9.5rem); line-height: 0.9; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; }
 .scene-lead { margin: 1rem 0 2.4rem; max-width: 56ch; color: var(--dim); }
+/* En Trabajo el título es más bajo: así los primeros casos con imagen entran en la primera pantalla. */
+.page--work .scene-title { font-size: min(calc(86vw / (var(--chars, 8) * var(--cw))), 6rem); }
+.page--work .scene-lead { margin-bottom: 1.6rem; }
 
 /* ---------- Pistas que se expanden ---------- */
 .tracks { border-bottom: 1px solid var(--line); }
@@ -174,6 +177,18 @@ html[data-motion='full'] .steps-static { display: none; }
 .track-n { font-size: 0.78rem; color: var(--dim); }
 .track-title { font-family: var(--display); font-weight: 700; font-stretch: 112%; font-size: clamp(1.35rem, 3vw, 2.4rem); line-height: 1.05; transition: color 0.2s; }
 .track-sum { font-size: 0.85rem; color: var(--dim); }
+.track-meta { display: grid; gap: 0.6rem; align-content: center; min-width: 0; }
+.track-metric { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.55rem; }
+.track-metric b { font-family: var(--display); font-weight: 800; font-stretch: 125%; font-size: 1.3rem; line-height: 1; color: var(--accent); }
+.track-metric span { font-size: 0.74rem; color: var(--dim); }
+
+/* Con imagen (data-visual): número · miniatura · título · resumen y cifra · "+". Sin imagen queda el medidor de siempre. */
+.track[data-visual] h3 { margin: 0; }
+.track[data-visual] .track-btn { grid-template-columns: 2.4rem clamp(9.5rem, 18vw, 14rem) minmax(0, 1.3fr) minmax(0, 1fr) 2rem; gap: 1.1rem; padding: 1.15rem 0; }
+.track-thumb { display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); transition: border-color 0.2s; }
+.track-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+.track-btn:hover .track-thumb img, .track-btn:focus-visible .track-thumb img, .track[data-open] .track-thumb img { transform: scale(1.04); }
+.track-btn:hover .track-thumb, .track[data-open] .track-thumb { border-color: var(--accent); }
 .meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 1.4rem; }
 .meter i { width: 3px; height: 100%; background: linear-gradient(var(--accent), color-mix(in oklab, var(--accent) 35%, transparent)); transform: scaleY(0.12); transform-origin: bottom; border-radius: 1px; }
 .track-btn:hover .meter i, .track-btn:focus-visible .meter i, .track[data-open] .meter i { animation: level 1s ease-in-out infinite alternate; }
@@ -200,6 +215,12 @@ html[data-motion='full'] .steps-static { display: none; }
 .track-link { display: inline-block; padding: 0.55rem 0.9rem; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); text-decoration: none; font-size: 0.8rem; }
 .track-link:hover { background: var(--accent); color: var(--bg); }
 .track-aside { grid-column: 3; opacity: 0; transform: translateY(16px); transition: opacity 0.3s, transform 0.3s; }
+/* Con imagen: el texto queda bajo el título y la imagen grande bajo el resumen. */
+.track[data-visual] .track-inner { grid-template-columns: 2.4rem clamp(9.5rem, 18vw, 14rem) minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.1rem; }
+.track[data-visual] .track-body { grid-column: 3; }
+.track[data-visual] .track-aside { grid-column: 4; }
+.track-visual { margin: 0; }
+.track-visual img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .sketch { display: block; width: 100%; height: 190px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); touch-action: pan-y; cursor: crosshair; }
 .sketch-cap { margin: 0.5rem 0 0; font-size: 0.7rem; color: var(--dim); }
 .track[hidden] { display: none; }
@@ -302,10 +323,20 @@ html[data-motion='full'] .steps-static { display: none; }
   .numbers-grid { grid-template-columns: 1fr; }
   .closing { grid-template-columns: 1fr; }
   .cta--extra { align-self: stretch; }
-  .track-btn { grid-template-columns: 2.2rem minmax(0, 1fr) 2rem; gap: 0.6rem; }
-  .track-sum, .meter { display: none; }
+  .track-btn { grid-template-columns: 2.2rem minmax(0, 1fr) 2rem; grid-template-areas: 'n title plus' '. meta .'; gap: 0.35rem 0.6rem; }
+  .track-n { grid-area: n; } .track-title { grid-area: title; } .track-meta { grid-area: meta; } .track-plus { grid-area: plus; }
+  .meter { display: none; }
+  /* El resumen ya no se oculta en móvil: sin él, solo se lee un título abstracto. */
+  .track-sum { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .track-inner { grid-template-columns: 2.2rem minmax(0, 1fr); }
   .track-body, .track-aside { grid-column: 2; }
+  /* Con imagen, la fila es una tarjeta: imagen arriba, luego título, resumen y cifra. La imagen grande del panel sobra. */
+  .track[data-visual] .track-btn { grid-template-columns: minmax(0, 1fr) 2rem; grid-template-areas: 'thumb thumb' 'title plus' 'meta meta'; gap: 0.7rem 0.6rem; padding: 1rem 0 1.3rem; }
+  .track[data-visual] .track-n { display: none; }
+  .track-thumb { grid-area: thumb; }
+  .track[data-visual] .track-inner { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .track[data-visual] .track-body { grid-column: 1; }
+  .track-visual { display: none; }
   .contact-grid, .form__row, .reason-options { grid-template-columns: 1fr; }
   .pads { gap: 0.4rem; padding: 0.45rem; }
   .pad { height: 64px; padding: 0.45rem 0.5rem; }

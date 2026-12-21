@@ -4,6 +4,7 @@ import { SceneHead } from '@/components/SceneHead';
 import { Tracks, type TrackView } from '@/components/Tracks';
 import { getDictionary } from '@/content/dictionary';
 import { visibleWorkItems } from '@/content/work';
+import { assetUrl } from '@/lib/assets';
 import { alternatesFor, isLocale } from '@/lib/i18n';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -26,6 +27,8 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
     details: item.details[locale],
     tags: item.tags,
     link: item.link ? { href: item.link.href, label: item.link.label[locale] } : undefined,
+    visual: item.visual ? { src: assetUrl(item.visual.src), alt: item.visual.alt[locale] } : undefined,
+    metric: item.metric ? { value: item.metric.value[locale], label: item.metric.label[locale] } : undefined,
     lenses: item.lenses,
   }));
 

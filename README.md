@@ -72,8 +72,20 @@ node scripts/build-pages.mjs "/<repositorio>"   # genera ./out
 - Un caso con `visible: false` en `src/content/work.ts` no se renderiza ni se exporta. Un caso a la espera de permiso del cliente **no debe subirse a este repositorio público**.
 - Teléfono y correo nunca van en el código: solo por variables de entorno.
 
+## Imágenes de los casos (Trabajo)
+
+Cada caso de `src/content/work.ts` puede llevar `visual` (imagen) y `metric` (cifra destacada), que se ven con el caso cerrado.
+
+- Las imágenes viven en `public/work/`, en proporción **16:10** (960×600 alcanza; otra proporción se recorta desde el centro).
+- **Hoy son placeholders** de placehold.co, guardados como archivos locales: el sitio no hace pedidos a terceros.
+- Para reemplazar una: copiar la imagen nueva con el **mismo nombre**. Si cambia la extensión (jpg, webp…), actualizar `src` en `work.ts`.
+- Escribir el `alt` real de cada imagen (hoy es genérico: `PLACEHOLDER_ALT`).
+- Casos de clientes o empleadores: solo ilustraciones propias o capturas con permiso expreso (ADR-006).
+- Sin `visual`, la fila vuelve al medidor decorativo (como en Laboratorio). `metric` debe salir del texto del caso: no se inventan cifras.
+
 ## Pendientes conocidos (v0.1)
 
+- Reemplazar los placeholders de `public/work/` por imágenes reales y escribir sus `alt`.
 - Licencia de GSAP («Standard no charge license»): su texto vigente (revisado el 2026-12-21) permite usarlo en un sitio público sin costo ni atribución; no se quitan las cabeceras de copyright de sus archivos. Los Términos de Servicio de Webflow, que la licencia incorpora por referencia, no se revisaron. Volver a leerla si cambia.
 - Revisar la traducción al inglés (la redactó el asistente) y la clasificación de casos por perfil (`lenses` en `work.ts`).
 - Medir rendimiento real (LCP, INP, Android de gama baja) y accesibilidad con lector de pantalla.

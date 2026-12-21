@@ -15,10 +15,20 @@ export interface TrackView {
   details: string;
   tags: string[];
   link?: { href: string; label: string };
+  /** Imagen del caso (ya con el basePath aplicado). Sin ella, la fila conserva el medidor decorativo. */
+  visual?: { src: string; alt: string };
+  /** Cifra destacada, visible con el caso cerrado. */
+  metric?: { value: string; label: string };
   sketch?: boolean;
   /** Perfiles a los que pertenece (para el filtro). Sin valor, siempre se muestra. */
   lenses?: string[];
 }
+
+/** Proporción de las imágenes (16:10). Reserva el espacio antes de que carguen; el CSS recorta cualquier otra proporción. */
+const IMAGE_WIDTH = 960;
+const IMAGE_HEIGHT = 600;
+/** Las primeras filas se ven sin hacer scroll: se cargan de inmediato; el resto, al acercarse. */
+const EAGER_IMAGES = 2;
 
 export interface LensOption {
   key: string;
@@ -93,20 +103,38 @@ export function Tracks({ items, lens, sketch }: TracksProps) {
           const index = shown.indexOf(item);
           const buttonId = `${baseId}-b-${item.id}`;
           const panelId = `${baseId}-p-${item.id}`;
+          // Se usa el orden completo (no el filtrado): las filas ocultas por el filtro no deben cargar su imagen de inmediato.
+          const loading = items.indexOf(item) < EAGER_IMAGES ? 'eager' : 'lazy';
           return (
-            <article className="track" key={item.id} data-open={open ? '' : undefined} hidden={!isShown(item)}>
+            <article className="track" key={item.id} data-open={open ? '' : undefined} data-visual={item.visual ? '' : undefined} hidden={!isShown(item)}>
               <h3>
                 <button type="button" className="track-btn" id={buttonId} aria-expanded={open} aria-controls={panelId} onClick={() => toggle(item.id)}>
                   <span className="track-n" aria-hidden="true">
                     {String(index + 1).padStart(2, '0')}
                   </span>
+                  {item.visual ? (
+                    <span className="track-thumb" aria-hidden="true">
+                      {/* Decorativa: el título del botón ya nombra el caso. */}
+                      <img src={item.visual.src} alt="" width={IMAGE_WIDTH} height={IMAGE_HEIGHT} loading={loading} decoding="async" />
+                    </span>
+                  ) : null}
                   <span className="track-title">{item.title}</span>
-                  <span className="track-sum">{item.summary}</span>
-                  <span className="meter" aria-hidden="true">
-                    {Array.from({ length: 8 }, (_, bar) => (
-                      <i key={bar} />
-                    ))}
+                  <span className="track-meta">
+                    <span className="track-sum">{item.summary}</span>
+                    {item.metric ? (
+                      <span className="track-metric">
+                        <b>{item.metric.value}</b>{' '}
+                        <span>{item.metric.label}</span>
+                      </span>
+                    ) : null}
                   </span>
+                  {item.visual ? null : (
+                    <span className="meter" aria-hidden="true">
+                      {Array.from({ length: 8 }, (_, bar) => (
+                        <i key={bar} />
+                      ))}
+                    </span>
+                  )}
                   <span className="track-plus" aria-hidden="true" />
                 </button>
               </h3>
@@ -127,6 +155,11 @@ export function Tracks({ items, lens, sketch }: TracksProps) {
                         </a>
                       ) : null}
                     </div>
+                    {item.visual ? (
+                      <figure className="track-aside track-visual">
+                        <img src={item.visual.src} alt={item.visual.alt} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} loading="lazy" decoding="async" />
+                      </figure>
+                    ) : null}
                     {item.sketch && sketch ? <ParticleSketch active={open} label={sketch.label} caption={sketch.caption} /> : null}
                   </div>
                 </div>
